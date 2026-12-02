@@ -6,7 +6,7 @@ Captura Web Recorder, MathewSachin and contributors:
 https://github.com/MathewSachin/MathewSachin.GitHub.io
 Upstream commit: 83e5012edb8e116dde5e496700aa72e5e11e0e11. License: MPL-2.0, retained verbatim in LICENSE.
 
-src/capture.ts and src/recorder.ts adapt the screen/mic acquisition, Web Audio routing and Output/StreamTarget lifecycle patterns from upstream src/scripts/tools/captura/{recorder-api,recorder-core,audio-mixer,storage}.ts. UI and lifecycle are rewritten for the Lite scope. Website shell, webcam, canvas compositor, metering, silent audio, editor and unrelated tools were removed from the working tree and runtime graph; original source remains in Git history.
+src/capture.ts and src/recorder.ts adapt the screen/mic acquisition, Web Audio routing and Output/StreamTarget lifecycle patterns from upstream src/scripts/tools/captura/{recorder-api,recorder-core,audio-mixer,storage}.ts. UI and lifecycle are rewritten for the Lite scope. Website shell, webcam, canvas compositor, metering, silent audio, editor and unrelated tools were removed from the working tree and runtime graph; original source remains available in the upstream repository at the pinned commit above.
 
 Mediabunny 1.53.1, Copyright (c) 2026-present, Vanilagy and contributors:
 https://github.com/Vanilagy/mediabunny
