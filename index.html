@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' blob:; style-src 'unsafe-inline'; worker-src blob:; media-src blob:; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Local Screen Recorder</title>
+  <style>{{STYLE}}</style>
+</head>
+<body>
+  <main>
+    <header><p class="eyebrow">OFFLINE · DIRECT TO DISK</p><h1>Local Screen Recorder</h1><p class="subtitle">Choose a source. Record once. Keep the file on your computer.</p></header>
+    <p id="environment" role="alert" hidden></p>
+    <form id="settings">
+      <fieldset id="controls"><legend>Recording settings</legend>
+        <label>Source preference<select id="source"><option value="monitor">Entire screen</option><option value="window">Application window / RDP</option></select></label>
+        <p class="hint full">The browser picker makes the actual selection, including the monitor or a browser tab.</p>
+        <div class="audio full"><span>Audio</span><label><input id="systemAudio" type="checkbox"> System audio</label><label><input id="microphone" type="checkbox"> Microphone</label></div>
+        <label id="micRow" class="full" hidden>Microphone input<select id="micDevice"><option value="">Default microphone</option></select></label>
+        <label class="full">Codec / container<select id="codec"></select></label>
+        <p id="codecDescription" class="hint full"></p>
+        <label class="full">Encoder preference<select id="acceleration"><option value="prefer-hardware">Prefer hardware (recommended)</option><option value="no-preference">Automatic</option><option value="prefer-software">Prefer software</option></select></label>
+        <label>Resolution<select id="resolution"><option value="original">Original</option><option value="720">720p (fit)</option><option value="1080">1080p (fit)</option><option value="1440">1440p (fit)</option></select></label>
+        <label>Target FPS<select id="fps"><option>15</option><option>20</option><option selected>24</option><option>30</option><option>60</option></select></label>
+        <label>Video bitrate (Mbps)<input id="mbps" type="number" min="0.5" max="20" step="0.1" value="2" required></label>
+        <p id="estimate" class="hint"></p>
+        <p id="capabilities" class="hint full">Checking codec support…</p>
+        <div class="output full"><button id="choose" type="button">Choose output file</button><span id="output">No file selected</span></div>
+      </fieldset>
+      <div class="actions"><button id="start" class="primary" type="submit" disabled>Start recording</button><button id="stop" type="button" disabled>Stop</button></div>
+    </form>
+    <section class="status" aria-label="Recording status"><div><time id="timer">00:00:00</time><strong id="state" role="status" aria-live="polite">Ready</strong></div><p id="stats">Hardware preferred · Actual encoder: not verified</p><p id="audioStatus">Audio: none requested</p></section>
+    <p id="message" role="alert" hidden></p>
+    <details><summary>Hardware, capture and saving limits</summary><p>H.264 is a video standard. AMD AMF/VCE/VCN, Intel QSV and NVIDIA NVENC are hardware encoding implementations. Browser WebCodecs cannot force a vendor. “Prefer hardware” is a preference; a successful capability check does not prove GPU use. Actual encoder: not verified.</p><p>Codec availability is initially checked at 720p, then checked again at the selected source's actual output size and audio configuration. No automatic software retry. Resolution never upscales; odd dimensions are fitted to even pixels. VBR file size varies.</p><p>System audio depends on browser/OS and the picker's Share audio option. A minimized captured window or a locked session may freeze or turn black. Minimizing this recorder does not intentionally stop capture. Browser/Windows capture indicators remain visible.</p><p>File System Access may stage writes until Stop commits the file. Wait for Save complete before closing. Crash recovery is not provided. No recording is buffered as a whole-file Blob; no Internet, cloud or telemetry is used.</p></details>
+    <footer>Captura Web Lite · MPL-2.0 · Mediabunny 1.53.1<details><summary>Licenses and source</summary><pre>{{NOTICES}}</pre></details></footer>
+  </main>
+  <script>{{SCRIPT}}</script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+{
+  "name": "local-screen-recorder-lite",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MPL-2.0",
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "build": "node scripts/build.mjs",
+    "check": "tsc --noEmit",
+    "package": "node scripts/package.mjs"
+  },
+  "dependencies": { "mediabunny": "1.53.1" },
+  "devDependencies": {
+    "@types/wicg-file-system-access": "2023.10.7",
+    "esbuild": "0.28.2",
+    "typescript": "7.0.2"
+  }
+}

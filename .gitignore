@@ -1,0 +1,40 @@
+# Dependencies, caches and generated packages
+node_modules/
+.cache/
+/release/
+/dist/build-meta.json
+
+# Local development, harness and test artifacts
+/tests/
+/reports/
+/test-results/
+/playwright-report/
+/coverage/
+/.nyc_output/
+/playwright.config.ts
+/HARNESS.md
+/PLAN.md
+/BENCHMARK.md
+/scripts/*
+!/scripts/build.mjs
+!/scripts/dev.mjs
+!/scripts/package.mjs
+*.log
+*.tsbuildinfo
+
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+.npmrc
+.vscode/
+.idea/
+
+# Temporary and operating system files
+*.tmp
+*.temp
+*.bak
+*.swp
+.DS_Store
+Thumbs.db
+Desktop.ini
