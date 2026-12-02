@@ -6,9 +6,12 @@ import { videoConfig, audioConfig, probe } from './codecs.ts';
 import { openDisk } from './file.ts';
 import { CODECS, outputSize, type Settings } from './settings.ts';
 import type { Session } from './lifecycle.ts';
-export type RecordingInfo = { width: number; height: number; audio: string; frames: number; bytes: number; encoderConfig?: VideoEncoderConfig };
+import { waitForStart } from './timing.ts';
+import { trimRecordingEnd } from './trim.ts';
+export type RecordingInfo = { width: number; height: number; audio: string; frames: number; bytes: number;
+  mediaSeconds?: number; trimmedSeconds?: number; encoderConfig?: VideoEncoderConfig };
 export async function prepareRecording(settings: Settings, handle: FileSystemFileHandle, signal: AbortSignal,
-  onEnded: (error?: Error) => void, info: RecordingInfo): Promise<Session> {
+  onEnded: (error?: Error) => void, info: RecordingInfo, onCountdown: (remaining: number) => void = () => {}): Promise<Session> {
   let media: Capture | undefined;
   let disk: Awaited<ReturnType<typeof openDisk>> | undefined;
   let output: Output | undefined;
@@ -37,18 +40,21 @@ export async function prepareRecording(settings: Settings, handle: FileSystemFil
     video = new MediaStreamVideoTrackSource(media.video, {
       ...videoConfig(settings), sizeChangeBehavior: resize ? 'contain' : 'deny',
       ...(resize ? { transform: { width: size.width, height: size.height, fit: 'contain' as const } } : {}),
-      onEncodedPacket: () => { info.frames++; },
+      onEncodedPacket: packet => { info.frames++; info.mediaSeconds = Math.max(info.mediaSeconds || 0, packet.timestamp + packet.duration); },
       onEncoderConfig: config => { info.encoderConfig = config; },
     }, { frameRate: null, timestampBase: 'synced-zero' });
     const onError = (error: unknown) => { failure ??= error; onEnded(error instanceof Error ? error : new Error(String(error))); };
     void video.errorPromise.catch(onError);
     output.addVideoTrack(video); // No CFR metadata snapping or duplicated frames.
     if (media.audio) {
-      audio = new MediaStreamAudioTrackSource(media.audio, audioConfig(settings.codec), { timestampBase: 'synced-zero' });
+      audio = new MediaStreamAudioTrackSource(media.audio, { ...audioConfig(settings.codec),
+        onEncodedPacket: packet => { info.mediaSeconds = Math.max(info.mediaSeconds || 0, packet.timestamp + packet.duration); },
+      }, { timestampBase: 'synced-zero' });
       void audio.errorPromise.catch(onError);
       output.addAudioTrack(audio);
     }
     Object.assign(info, size, { audio: media.audioLabel });
+    await waitForStart(settings.startDelay, signal, onCountdown); check();
     await output.start(); check();
     // Track-source encoder initialization occurs asynchronously on the first real sample.
     return {
@@ -56,7 +62,15 @@ export async function prepareRecording(settings: Settings, handle: FileSystemFil
         check(); video?.close(); audio?.close();
         await output!.finalize(); check();
         if (!info.frames) throw new Error('No video frames were encoded. The file was not committed.');
+        if (settings.trimEnd && settings.trimEnd >= (info.mediaSeconds || 0)) {
+          throw new Error('Trim end is as long as the recording. No new video was saved. Use a smaller Trim end value.');
+        }
         await disk!.commit();
+        if (settings.trimEnd) {
+          await dispose();
+          const result = await trimRecordingEnd(handle, settings.codec, settings.trimEnd, bytes => { info.bytes = bytes; });
+          info.trimmedSeconds = result.removed;
+        }
       }, cancel, dispose,
     };
   } catch (error) {

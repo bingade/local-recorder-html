@@ -9,9 +9,12 @@ export async function chooseFile(codec: Codec) {
   if (!handle.name.toLowerCase().endsWith(`.${extension}`)) throw new Error(`Choose a filename ending in .${extension}.`);
   return handle;
 }
-export async function openDisk(handle: FileSystemFileHandle, onBytes: (bytes: number) => void) {
+export async function openDisk(handle: FileSystemFileHandle, onBytes: (bytes: number) => void, ownRecording?: File) {
   const file = await handle.getFile();
-  if (file.size && !window.confirm(`Replace existing file “${handle.name}” (${file.size} bytes)? Cancel to choose a new file.`)) {
+  if (ownRecording && (file.size !== ownRecording.size || file.lastModified !== ownRecording.lastModified)) {
+    throw new Error('The output file changed before trimming. It was not replaced.');
+  }
+  if (!ownRecording && file.size && !window.confirm(`Replace existing file “${handle.name}” (${file.size} bytes)? Cancel to choose a new file.`)) {
     throw new DOMException('Existing file was not replaced.', 'AbortError');
   }
   const writable = await handle.createWritable({ keepExistingData: false });
@@ -31,6 +34,7 @@ export async function openDisk(handle: FileSystemFileHandle, onBytes: (bytes: nu
   };
 }
 export function message(error: unknown) {
+  if (error instanceof Error && error.name === 'TrimError') return error.message;
   const detail = error instanceof Error ? `${error.name}: ${error.message}` : String(error);
   return `${detail} No save was confirmed. Check file permissions/free disk space, source access and codec/preference; retry explicitly.`;
 }

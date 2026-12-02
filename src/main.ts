@@ -23,7 +23,8 @@ function read(): Settings {
   return validateSettings({ source: select('source').value, systemAudio: input('systemAudio').checked,
     microphone: input('microphone').checked, micDevice: select('micDevice').value, codec: select('codec').value,
     acceleration: select('acceleration').value, resolution: select('resolution').value,
-    fps: Number(select('fps').value), mbps: Number(input('mbps').value) });
+    fps: Number(select('fps').value), mbps: Number(input('mbps').value),
+    startDelay: Number(input('startDelay').value), trimEnd: Number(input('trimEnd').value) });
 }
 function showError(text: string) { $('message').textContent = text; $('message').hidden = !text; }
 function refresh() {
@@ -35,7 +36,7 @@ function refresh() {
 function stats() {
   const seconds = started ? ((stopped || performance.now()) - started) / 1000 : 0;
   $('timer').textContent = elapsed(seconds);
-  $('stats').textContent = `${preferences[select('acceleration').value as Settings['acceleration']]} · Actual encoder: not verified${info.width ? ` · ${info.width} × ${info.height} · ${info.frames} encoded frames · ${(info.bytes / 1e6).toFixed(2)} MB written` : ''}`;
+  $('stats').textContent = `${preferences[select('acceleration').value as Settings['acceleration']]} · Actual encoder: not verified${info.width ? ` · ${info.width} × ${info.height} · ${info.frames} encoded frames · ${(info.bytes / 1e6).toFixed(2)} MB written` : ''}${info.trimmedSeconds ? ` · End trimmed: ${info.trimmedSeconds} s` : ''}`;
   $('audioStatus').textContent = info.audio ? `Audio: ${info.audio}` : `Audio: ${input('systemAudio').checked || input('microphone').checked ? 'requested, not acquired' : 'none requested'}`;
 }
 const machine = new Lifecycle((state, error) => {
@@ -101,7 +102,8 @@ $('settings').addEventListener('submit', event => {
   const destination = handle;
   info = { width: 0, height: 0, frames: 0, bytes: 0, audio: '' }; started = 0; stopped = 0;
   $('timer').textContent = elapsed(0); showError('');
-  void machine.start(signal => prepareRecording(settings, destination, signal, error => { void (error ? machine.fail(error) : machine.stop()); }, info));
+  void machine.start(signal => prepareRecording(settings, destination, signal, error => { void (error ? machine.fail(error) : machine.stop()); }, info,
+    remaining => { $('state').textContent = remaining ? `Starting in ${remaining} s…` : names.preparing; }));
 });
 button('stop').addEventListener('click', () => { void machine.stop(); });
 window.addEventListener('beforeunload', event => { if (machine.busy) { event.preventDefault(); event.returnValue = ''; } });

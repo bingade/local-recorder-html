@@ -11,14 +11,21 @@ export type Settings = {
   source: 'monitor' | 'window'; systemAudio: boolean; microphone: boolean; micDevice: string;
   codec: Codec; acceleration: 'prefer-hardware' | 'no-preference' | 'prefer-software';
   resolution: 'original' | '720' | '1080' | '1440'; fps: number; mbps: number;
+  startDelay: number; trimEnd: number;
 };
 export const DEFAULTS: Settings = {
   source: 'monitor', systemAudio: false, microphone: false, micDevice: '', codec: 'avc',
-  acceleration: 'prefer-hardware', resolution: 'original', fps: 24, mbps: 2,
+  acceleration: 'prefer-hardware', resolution: 'original', fps: 24, mbps: 2, startDelay: 0, trimEnd: 0,
 };
 export function validateSettings(value: unknown): Settings {
   if (!value || typeof value !== 'object') throw new Error('Invalid settings.');
   const s = value as Settings;
+  // Preserve saved v0.1 settings while adding timing options with defaults of zero.
+  const startDelay = s.startDelay === undefined ? 0 : s.startDelay;
+  const trimEnd = s.trimEnd === undefined ? 0 : s.trimEnd;
+  if (![startDelay, trimEnd].every(seconds => typeof seconds === 'number' && Number.isFinite(seconds) && seconds >= 0 && seconds <= 86_400)) {
+    throw new Error('Start delay and Trim end must be between 0 and 86400 seconds. Use 0 to turn them off.');
+  }
   if (!['monitor', 'window'].includes(s.source) || typeof s.systemAudio !== 'boolean' || typeof s.microphone !== 'boolean'
       || typeof s.micDevice !== 'string' || !Object.hasOwn(CODECS, s.codec)
       || !['prefer-hardware', 'no-preference', 'prefer-software'].includes(s.acceleration)
@@ -27,7 +34,7 @@ export function validateSettings(value: unknown): Settings {
     throw new Error('Choose valid settings: 15–60 FPS and 0.5–20 Mbps.');
   }
   return { source: s.source, systemAudio: s.systemAudio, microphone: s.microphone, micDevice: s.micDevice,
-    codec: s.codec, acceleration: s.acceleration, resolution: s.resolution, fps: s.fps, mbps: s.mbps };
+    codec: s.codec, acceleration: s.acceleration, resolution: s.resolution, fps: s.fps, mbps: s.mbps, startDelay, trimEnd };
 }
 const KEY = 'local-screen-recorder.settings.v1';
 export function loadSettings(): Settings {
